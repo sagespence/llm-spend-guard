@@ -1,0 +1,7 @@
+{
+  "_note": "PLACEHOLDER PRICES. These are assumptions for the example models, not provider data. Check them against the provider's current price page and edit before relying on any dollar figure. Units: USD per 1 million tokens. Output price applies to output plus thinking tokens.",
+  "models": {
+    "gemini-2.5-pro": {"input_per_1m_usd": 1.25, "output_per_1m_usd": 10.00},
+    "gemini-2.5-flash": {"input_per_1m_usd": 0.30, "output_per_1m_usd": 2.50}
+  }
+}

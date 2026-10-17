@@ -1,0 +1,8 @@
+# ledgers and secrets
+*.jsonl
+.env
+.env.*
+
+# python
+__pycache__/
+*.pyc
