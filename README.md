@@ -15,6 +15,8 @@ An unattended script or agent holding an API key can spend money with nobody wat
 - Holds under concurrency. The read, the cap check and the pending row are one step under an exclusive file lock, so parallel processes sharing a ledger cannot all pass the check at once.
 - Says when a number is an estimate. Every cost is labelled `ESTIMATED`. The prices come from a file you edit.
 
+Or install it as a command: `pip install git+https://github.com/sagespence/llm-spend-guard`
+
 ## Usage
 
 ```bash

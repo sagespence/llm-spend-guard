@@ -44,6 +44,7 @@ import math
 import os
 import re
 import sys
+import sysconfig
 import tempfile
 import time
 import uuid
@@ -67,7 +68,15 @@ DEFAULT_TIMEOUT_S = 180.0
 DEFAULT_RESERVE_OUTPUT_TOKENS = 8192
 MAX_TOKENS_PER_CALL = 10 ** 9  # a usage count above this is treated as invalid, not priced
 COST_LABEL = "ESTIMATED from token counts and prices.json, not a receipt"
-PRICES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prices.json")
+def _default_prices_path() -> str:
+    """Find prices.json. Output: beside this file in a clone, else the install's share folder."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prices.json")
+    if os.path.exists(here):
+        return here
+    return os.path.join(sysconfig.get_path("data"), "share", "llm-spend-guard", "prices.json")
+
+
+PRICES_PATH = _default_prices_path()
 
 EXIT_OK = 0
 EXIT_INTERNAL = 1

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-spend-guard"
+version = "0.1.0"
+description = "Gemini API wrapper that refuses calls past an estimated daily spend cap"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Spencer Saxon" }]
+
+[project.scripts]
+llm-spend-guard = "llm_spend_guard:main"
+
+[tool.setuptools]
+py-modules = ["llm_spend_guard"]
+
+[tool.setuptools.data-files]
+"share/llm-spend-guard" = ["prices.json"]
