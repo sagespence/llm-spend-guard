@@ -1,5 +1,7 @@
 # llm-spend-guard
 
+![tests](https://github.com/sagespence/llm-spend-guard/actions/workflows/test.yml/badge.svg)
+
 A single-file Python wrapper around the Gemini `generateContent` API that refuses to make a call once an estimated daily spend cap would be exceeded, and records every attempted call in a JSONL ledger.
 
 Python 3.9+, standard library only. The tests run offline and need no API key. Ledger locking uses `fcntl`, so concurrent use is only safe on POSIX systems (Linux, macOS).
