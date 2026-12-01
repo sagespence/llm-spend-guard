@@ -6,6 +6,52 @@ A single-file Python wrapper around the Gemini `generateContent` API that refuse
 
 Python 3.9+, standard library only. The tests run offline and need no API key. Ledger locking uses `fcntl`, so concurrent use is only safe on POSIX systems (Linux, macOS).
 
+## What a refusal looks like
+
+Ten calls start at once against a $0.10 cap. Each call reserves about $0.02 before it is sent, so four fit and six are refused. A fake transport stands in for Gemini, so this needs no API key and makes no HTTP request. Save it as `race.py` in the repo folder:
+
+```python
+import time
+from concurrent.futures import ThreadPoolExecutor
+from llm_spend_guard import call, Config, GuardError
+
+def fake_gemini(url, payload, api_key, timeout):
+    time.sleep(0.5)  # every call is in flight at once
+    return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}],
+            "usageMetadata": {"promptTokenCount": 5, "candidatesTokenCount": 2},
+            "modelVersion": "gemini-2.5-flash"}
+
+cfg = Config.from_env({"GEMINI_API_KEY": "not-a-real-key",
+                       "LLM_SPEND_DAILY_CAP_USD": "0.10"})
+
+def one(i):
+    try:
+        call("hello", model="gemini-2.5-flash", label=f"job{i}",
+             config=cfg, transport=fake_gemini)
+        return "sent"
+    except GuardError as exc:
+        return exc.token
+
+with ThreadPoolExecutor(10) as pool:
+    results = list(pool.map(one, range(10)))
+print(results.count("sent"), "sent,", results.count("BLOCKED_BY_CAP"), "refused")
+```
+
+```
+$ python3 race.py
+4 sent, 6 refused
+```
+
+With the cap set to `1.00` the same script prints `10 sent, 0 refused`.
+
+If the spend log cannot be written, the call is refused and nothing is sent. Run on macOS, where `/` is read-only:
+
+```
+$ GEMINI_API_KEY=not-a-real-key LLM_SPEND_LEDGER=/no/such/dir/ledger.jsonl python3 llm_spend_guard.py "hello"; echo "exit $?"
+llm-spend-guard: LEDGER_WRITE_FAILED: ledger /no/such/dir/ledger.jsonl cannot be opened for append: [Errno 30] Read-only file system: '/no'; refusing before the call
+exit 3
+```
+
 ## Why
 
 An unattended script or agent holding an API key can spend money with nobody watching. A cap that is checked after the fact, or that quietly treats a broken record as "nothing spent", does not help. This tool:
